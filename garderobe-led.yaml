@@ -5,6 +5,8 @@ substitutions:
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
+  includes:
+    - auto_off.h
 
 esp32:
   board: esp32-c3-devkitm-1
@@ -51,6 +53,10 @@ light:
     output: pwm_clothes
     default_transition_length: 0.5s
     restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - script.execute: auto_off_clothes
+    on_turn_off:
+      - script.stop: auto_off_clothes
 
   - platform: monochromatic
     id: light_shelves
@@ -59,3 +65,57 @@ light:
     output: pwm_shelves
     default_transition_length: 0.5s
     restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - script.execute: auto_off_shelves
+    on_turn_off:
+      - script.stop: auto_off_shelves
+
+select:
+  - platform: template
+    id: auto_off
+    name: "Auto-off timer"
+    icon: mdi:timer-outline
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options:
+      - "Never"
+      - "15 min"
+      - "25 min"
+      - "30 min"
+      - "40 min"
+      - "1 h"
+      - "2 h"
+    initial_option: "1 h"
+    on_value:
+      - if:
+          condition:
+            light.is_on: light_clothes
+          then:
+            - script.execute: auto_off_clothes
+      - if:
+          condition:
+            light.is_on: light_shelves
+          then:
+            - script.execute: auto_off_shelves
+
+script:
+  - id: auto_off_clothes
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return auto_off_ms(id(auto_off)) > 0;'
+          then:
+            - delay: !lambda 'return auto_off_ms(id(auto_off));'
+            - light.turn_off: light_clothes
+
+  - id: auto_off_shelves
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return auto_off_ms(id(auto_off)) > 0;'
+          then:
+            - delay: !lambda 'return auto_off_ms(id(auto_off));'
+            - light.turn_off: light_shelves

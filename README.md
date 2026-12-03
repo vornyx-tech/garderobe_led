@@ -11,6 +11,10 @@ as two dimmable lights:
 
 Each light supports on/off and brightness, with a smooth fade and restore-after-power-loss.
 
+An **Auto-off timer** select (Never, 15 min, 25 min, 30 min, 40 min, 1 h, 2 h; default 1 h)
+turns each light off automatically that long after it was switched on. The timer runs
+separately for each light, and changing the setting restarts the timer on any light that is on.
+
 ## Flashing
 
 1. Install ESPHome:
